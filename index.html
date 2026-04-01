@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FOSSAN Election 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc, updateDoc, serverTimestamp, query, where }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getStorage, ref, uploadString, getDownloadURL, deleteObject }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCaRvUuvW9TyNUV7YLd0EXa8J0PS28V1BY",
+    authDomain: "fossan-election-2026.firebaseapp.com",
+    projectId: "fossan-election-2026",
+    storageBucket: "fossan-election-2026.firebasestorage.app",
+    messagingSenderId: "709609989065",
+    appId: "1:709609989065:web:7dd69dc5e9909da69a3e18"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+  const storage = getStorage(app);
+
+  window._db = db;
+  window._storage = storage;
+  window._fs = { doc, setDoc, getDoc, collection, getDocs, deleteDoc, updateDoc, serverTimestamp, query, where };
+  window._st = { ref, uploadString, getDownloadURL, deleteObject };
+  window.firebaseReady = true;
+  window.addEventListener('DOMContentLoaded', () => window.bootApp && window.bootApp());
+</script>
+
+<style>
+:root{
+  --g:#1a56db;--g2:#3b82f6;--y:#FFD600;--y2:#f59e0b;
+  --r:#E8000D;--bg:#060912;--card:#0c1228;--card2:#111933;
+  --border:rgba(255,255,255,.08);--muted:#6b7a9d;--text:#e0e8f8;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;color:var(--text);overflow-x:hidden;}
+
+/* BG EFFECTS */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 70% 50% at 0% 0%,rgba(26,86,219,.12) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 40% at 100% 100%,rgba(255,214,0,.07) 0%,transparent 60%);
+}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+
+/* LAYOUT */
+.wrap{max-width:680px;margin:0 auto;padding:0 14px 80px;position:relative;z-index:1;}
+
+/* TOP BAR */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  background:rgba(6,10,14,.97);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;touch-action:manipulation;
+}
+.topbar-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;
+  background:linear-gradient(135deg,#FFD600,#00b341);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;}
+.topbar-nav{display:flex;gap:6px;align-items:center;}
+.nav-btn{background:rgba(255,255,255,.06);border:1px solid var(--border);
+  color:var(--muted);font-family:'Nunito',sans-serif;font-size:11px;font-weight:900;
+  padding:8px 14px;border-radius:100px;cursor:pointer;transition:all .2s;
+  text-transform:uppercase;letter-spacing:1px;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.nav-btn:hover,.nav-btn.active{background:rgba(26,86,219,.15);border-color:rgba(26,86,219,.4);color:#3b82f6;}
+.admin-lock{background:none;border:none;font-size:22px;cursor:pointer;padding:6px 10px;
+  opacity:.7;transition:opacity .2s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.admin-lock:hover{opacity:1;}
+
+/* PAGE OFFSET */
+.page-content{padding-top:70px;}
+
+/* SCREENS */
+.screen{display:none;}
+.screen.on{display:block;animation:rise .35s ease;}
+@keyframes rise{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+/* CARD */
+.card{background:linear-gradient(160deg,var(--card),var(--card2));
+  border:1px solid var(--border);border-radius:22px;padding:28px 22px;
+  margin-bottom:14px;box-shadow:0 12px 48px rgba(0,0,0,.5);}
+
+/* HEADER */
+.site-header{text-align:center;padding:40px 20px 28px;}
+.header-pill{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,179,65,.1);border:1px solid rgba(0,179,65,.25);
+  color:var(--g);font-size:10px;font-weight:900;letter-spacing:3px;
+  text-transform:uppercase;padding:6px 18px;border-radius:100px;margin-bottom:18px;}
+.site-header h1{font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(56px,14vw,96px);line-height:.85;letter-spacing:3px;
+  background:linear-gradient(160deg,#fff 0%,#FFD600 50%,#00b341 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:10px;}
+.site-header h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(18px,4vw,26px);
+  color:rgba(255,255,255,.35);letter-spacing:5px;margin-bottom:12px;}
+.site-header p{color:var(--muted);font-size:13px;font-weight:700;line-height:1.7;}
+.flag{display:flex;height:4px;border-radius:100px;overflow:hidden;margin:20px 0;}
+.flag span{flex:1;}
+.flag span:nth-child(1){background:var(--g);}
+.flag span:nth-child(2){background:#fff;}
+.flag span:nth-child(3){background:var(--g);}
+
+/* TIMER BLOCKS */
+.timer-section{text-align:center;padding:20px;}
+.timer-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;
+  font-weight:900;padding:8px 20px;border-radius:100px;margin-bottom:16px;letter-spacing:1px;}
+.badge-open{background:rgba(0,179,65,.15);border:1.5px solid rgba(0,179,65,.3);color:var(--g);}
+.badge-closed{background:rgba(232,0,13,.12);border:1.5px solid rgba(232,0,13,.3);color:#ff5555;}
+.badge-soon{background:rgba(255,214,0,.12);border:1.5px solid rgba(255,214,0,.3);color:var(--y);}
+.countdown-grid{display:flex;justify-content:center;gap:10px;margin:16px 0;flex-wrap:wrap;}
+.cd-unit{background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;min-width:64px;text-align:center;}
+.cd-num{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--y);line-height:1;}
+.cd-lbl{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-top:2px;}
+
+/* FORMS */
+.form-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;margin-bottom:6px;}
+.form-sub{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:20px;line-height:1.6;}
+.field{margin-bottom:14px;}
+.field label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;
+  text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:7px;}
+.field input,.field select,.field textarea{
+  width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:13px 15px;color:#fff;font-family:'Nunito',sans-serif;
+  font-size:14px;font-weight:700;outline:none;transition:all .2s;}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--y);background:rgba(255,214,0,.04);box-shadow:0 0 0 3px rgba(255,214,0,.07);}
+.field input::placeholder{color:#2a3a4a;font-weight:600;}
+.field select option{background:#0d1621;color:#fff;}
+.field input[style*="text-transform"]{text-transform:uppercase;}
+
+/* PRIVACY NOTE */
+.info-note{background:rgba(0,179,65,.07);border:1.5px solid rgba(0,179,65,.18);
+  border-radius:12px;padding:14px 16px;margin-bottom:16px;
+  display:flex;gap:10px;align-items:flex-start;}
+.info-note .ico{font-size:20px;flex-shrink:0;margin-top:1px;}
+.info-note p{font-size:13px;color:#aaa;font-weight:700;line-height:1.7;}
+.info-note strong{color:var(--g);}
+
+.warn-note{background:rgba(255,214,0,.07);border:1.5px solid rgba(255,214,0,.2);
+  border-radius:12px;padding:14px 16px;margin-bottom:16px;
+  display:flex;gap:10px;align-items:flex-start;}
+.warn-note p{font-size:13px;color:#ccc;font-weight:700;line-height:1.7;}
+.warn-note strong{color:var(--y);}
+
+/* BUTTONS */
+.btn{width:100%;padding:15px;border-radius:13px;font-family:'Nunito',sans-serif;
+  font-size:15px;font-weight:900;cursor:pointer;border:none;transition:all .2s;
+  text-transform:uppercase;letter-spacing:1.5px;margin-top:8px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;}
+.btn-green{background:linear-gradient(135deg,#1a56db,#3b82f6);color:#fff;
+  box-shadow:0 6px 24px rgba(26,86,219,.3);}
+.btn-green:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 32px rgba(26,86,219,.45);}
+.btn-yellow{background:linear-gradient(135deg,var(--y),var(--y2));color:#000;
+  box-shadow:0 6px 24px rgba(255,214,0,.25);}
+.btn-yellow:hover:not(:disabled){transform:translateY(-2px);}
+.btn-red{background:linear-gradient(135deg,#E8000D,#ff4444);color:#fff;
+  box-shadow:0 6px 24px rgba(232,0,13,.25);}
+.btn-red:hover:not(:disabled){transform:translateY(-2px);}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--muted);margin-top:8px;}
+.btn-ghost:hover{border-color:rgba(255,255,255,.2);color:#fff;}
+.btn-sm{padding:9px 18px;font-size:12px;border-radius:9px;width:auto;margin-top:0;}
+
+.err{color:#ff5555;font-size:13px;font-weight:800;margin-top:8px;display:none;
+  background:rgba(232,0,13,.08);border:1px solid rgba(232,0,13,.2);
+  border-radius:10px;padding:10px 14px;}
+.success-msg{color:var(--g);font-size:13px;font-weight:800;margin-top:8px;display:none;
+  background:rgba(0,179,65,.08);border:1px solid rgba(0,179,65,.2);
+  border-radius:10px;padding:10px 14px;}
+
+/* PHOTO UPLOAD */
+.photo-area{border:2px dashed rgba(255,255,255,.12);border-radius:16px;
+  padding:24px;text-align:center;margin-bottom:16px;cursor:pointer;transition:all .2s;
+  background:rgba(255,255,255,.02);}
+.photo-area:hover{border-color:var(--y);background:rgba(255,214,0,.03);}
+.photo-preview{width:100%;max-width:280px;border-radius:12px;margin:0 auto 12px;display:block;
+  object-fit:cover;aspect-ratio:3/4;background:rgba(255,255,255,.05);}
+.photo-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.photo-btn{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.07);border:1px solid var(--border);
+  color:var(--text);font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;
+  padding:9px 16px;border-radius:100px;cursor:pointer;transition:all .2s;
+  text-transform:uppercase;letter-spacing:1px;}
+.photo-btn:hover{background:rgba(255,214,0,.12);border-color:rgba(255,214,0,.3);color:var(--y);}
+
+/* CANDIDATE CARDS FOR VOTING */
+/* FULL SCREEN VOTING */
+.voting-position-screen{
+  display:none;height:calc(100vh - 56px);flex-direction:column;
+  position:fixed;inset:0;top:56px;background:var(--bg);z-index:40;overflow:hidden;
+}
+.voting-position-screen.on{display:flex;}
+.vpos-progress{height:3px;background:rgba(255,255,255,.08);flex-shrink:0;}
+.vpos-progress-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--y));transition:width .4s;}
+.vpos-header{
+  background:rgba(6,9,18,.97);backdrop-filter:blur(10px);
+  padding:12px 16px 10px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.vpos-number{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:3px;color:var(--muted);margin-bottom:2px;}
+.vpos-name{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--y);line-height:1;}
+.vpos-instruction{font-size:11px;font-weight:700;color:var(--muted);margin-top:2px;}
+.vpos-body{flex:1;overflow-y:auto;padding:10px;}
+.vpos-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:100%;}
+.vpos-grid-3{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.vpos-grid-1{display:flex;justify-content:center;align-items:center;height:100%;}
+.vpos-nav{
+  background:rgba(6,9,18,.97);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);padding:10px 14px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0;
+}
+.vpos-back{
+  background:rgba(255,255,255,.07);border:1px solid var(--border);
+  color:var(--muted);font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;
+  padding:11px 14px;border-radius:11px;cursor:pointer;white-space:nowrap;
+}
+.vpos-counter{font-size:11px;font-weight:900;color:var(--muted);text-align:center;white-space:nowrap;}
+.vpos-next{
+  flex:1;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;
+  padding:12px 16px;border-radius:11px;cursor:pointer;border:none;text-align:center;transition:all .2s;
+}
+.vpos-next:disabled{opacity:.35;cursor:not-allowed;}
+.vpos-next:not(:disabled):hover{box-shadow:0 6px 20px rgba(26,86,219,.4);}
+
+/* BIG CANDIDATE CARDS */
+.vcand{
+  background:rgba(255,255,255,.04);border:2.5px solid rgba(255,255,255,.07);
+  border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s;
+  position:relative;display:flex;flex-direction:column;
+}
+.vcand:active{transform:scale(.97);}
+.vcand.selected{border-color:var(--g);box-shadow:0 0 0 3px rgba(26,86,219,.2);}
+.vcand.selected::after{
+  content:'✓';position:absolute;top:8px;right:8px;
+  background:var(--g);color:#fff;width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;
+  box-shadow:0 4px 12px rgba(26,86,219,.5);z-index:5;
+}
+.vcand-full{height:100%;}
+.vcand-photo{width:100%;object-fit:cover;object-position:top center;display:block;flex:1;}
+.vcand-photo-2{aspect-ratio:unset;height:calc(100% - 44px);}
+.vcand-photo-3top{aspect-ratio:9/12;}
+.vcand-photo-3bot{aspect-ratio:16/9;object-position:center 20%;}
+.vcand-photo-1{max-height:calc(100% - 44px);width:auto;max-width:100%;margin:0 auto;}
+.vcand-name-wrap{padding:10px 12px;flex-shrink:0;}
+.vcand-name{font-size:12px;font-weight:900;line-height:1.3;color:var(--text);text-align:center;}
+.vcand-auto{font-size:10px;color:var(--g);font-weight:900;text-align:center;margin-top:3px;}
+.vcand-placeholder{flex:1;background:linear-gradient(180deg,#1a2035,#0c1228);
+  display:flex;align-items:center;justify-content:center;font-size:48px;}
+
+/* LOCKED SCREEN */
+.locked-screen{text-align:center;padding:60px 20px;}
+/* FORCE TOPBAR ALWAYS ON TOP */
+.topbar{z-index:9000!important;}
+.topbar *{position:relative;z-index:9001!important;}
+.locked-icon{font-size:80px;margin-bottom:20px;}
+.locked-title{font-family:'Bebas Neue',sans-serif;font-size:48px;color:#ff5555;margin-bottom:12px;}
+.locked-msg{color:var(--muted);font-size:14px;font-weight:700;line-height:1.8;}
+
+.position-card{background:linear-gradient(160deg,var(--card),var(--card2));
+  border:2px solid var(--border);border-radius:20px;padding:20px;margin-bottom:16px;
+  transition:border-color .3s;}
+.position-card.voted{border-color:rgba(0,179,65,.4);}
+.position-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;
+  color:var(--y);margin-bottom:4px;}
+.position-meta{font-size:11px;font-weight:900;color:var(--muted);
+  text-transform:uppercase;letter-spacing:2px;margin-bottom:16px;}
+.candidates-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;}
+.candidate-card{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.06);
+  border-radius:16px;padding:12px;text-align:center;cursor:pointer;transition:all .25s;
+  position:relative;}
+.candidate-card:hover{border-color:rgba(255,214,0,.3);background:rgba(255,214,0,.04);
+  transform:translateY(-2px);}
+.candidate-card.selected{border-color:var(--g);background:rgba(0,179,65,.1);
+  box-shadow:0 0 20px rgba(0,179,65,.2);}
+.candidate-card.selected::after{content:'✓';position:absolute;top:8px;right:8px;
+  background:var(--g);color:#000;width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;}
+.cand-photo{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;
+  margin-bottom:8px;background:rgba(255,255,255,.06);}
+.cand-photo-placeholder{width:100%;aspect-ratio:3/4;border-radius:10px;margin-bottom:8px;
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+  display:flex;align-items:center;justify-content:center;font-size:32px;}
+.cand-name{font-size:11px;font-weight:900;line-height:1.3;color:var(--text);}
+.cand-uncontested{font-size:10px;color:var(--y);font-weight:700;margin-top:4px;}
+
+/* PROGRESS */
+.vote-progress{position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:rgba(6,10,14,.95);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);padding:12px 16px;}
+.progress-bar-wrap{height:4px;background:rgba(255,255,255,.08);border-radius:100px;margin-bottom:8px;}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--y));
+  border-radius:100px;transition:width .4s ease;}
+.progress-info{display:flex;justify-content:space-between;align-items:center;}
+.progress-text{font-size:11px;font-weight:900;color:var(--muted);}
+.progress-count{font-size:11px;font-weight:900;color:var(--g);}
+
+/* SUCCESS SCREEN */
+.success-wrap{text-align:center;padding:40px 20px;}
+.check-anim{width:100px;height:100px;background:linear-gradient(135deg,var(--g),var(--g2));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:48px;margin:0 auto 20px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 30px rgba(0,179,65,.4);}
+  50%{box-shadow:0 0 60px rgba(0,179,65,.7);}}
+.conf-code{background:rgba(255,214,0,.08);border:2px solid rgba(255,214,0,.25);
+  border-radius:14px;padding:16px;margin:16px auto;max-width:260px;}
+.conf-code span{display:block;font-size:9px;font-weight:900;letter-spacing:3px;
+  color:var(--y);text-transform:uppercase;margin-bottom:6px;}
+.conf-code strong{font-size:18px;font-weight:900;letter-spacing:3px;}
+
+/* ADMIN */
+.admin-header{display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.admin-title{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--y);}
+.admin-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.tab-btn{background:rgba(255,255,255,.05);border:1px solid var(--border);
+  color:var(--muted);font-family:'Nunito',sans-serif;font-size:11px;font-weight:900;
+  padding:8px 14px;border-radius:100px;cursor:pointer;transition:all .2s;
+  text-transform:uppercase;letter-spacing:1px;}
+.tab-btn.active{background:rgba(255,214,0,.15);border-color:rgba(255,214,0,.35);color:var(--y);}
+.tab-content{display:none;}
+.tab-content.on{display:block;animation:rise .3s ease;}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.stat-box{background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:14px;padding:14px;text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:36px;line-height:1;}
+.stat-num.green{color:var(--g);}
+.stat-num.yellow{color:var(--y);}
+.stat-num.red{color:#ff5555;}
+.stat-lbl{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:2px;
+  color:var(--muted);margin-top:3px;}
+
+/* RESULTS */
+.result-position{margin-bottom:20px;}
+.result-pos-title{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--y);
+  margin-bottom:12px;letter-spacing:1px;}
+.result-candidates{display:flex;flex-direction:column;gap:8px;}
+.result-cand{background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:12px;padding:12px 16px;}
+.result-cand.winner{border-color:rgba(255,214,0,.4);background:rgba(255,214,0,.06);}
+.result-cand-top{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.result-cand-photo{width:48px;height:64px;object-fit:cover;border-radius:8px;
+  background:rgba(255,255,255,.05);flex-shrink:0;}
+.result-cand-info{flex:1;}
+.result-cand-name{font-size:14px;font-weight:900;margin-bottom:2px;}
+.result-cand-votes{font-size:22px;font-weight:900;color:var(--g);font-family:'Bebas Neue',sans-serif;}
+.result-bar{height:6px;background:rgba(255,255,255,.08);border-radius:100px;overflow:hidden;}
+.result-bar-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--y));
+  border-radius:100px;transition:width .6s ease;}
+.result-level{display:flex;gap:10px;margin-top:6px;font-size:11px;font-weight:900;}
+.lvl-badge{background:rgba(255,255,255,.06);border-radius:100px;padding:3px 10px;}
+.lvl-200{color:var(--y);}
+.lvl-300{color:var(--g);}
+.winner-crown{font-size:16px;margin-left:4px;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;padding:10px 12px;color:var(--muted);font-size:9px;
+  text-transform:uppercase;letter-spacing:1.5px;border-bottom:1px solid var(--border);
+  background:rgba(255,255,255,.02);}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);font-weight:700;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:900;
+  padding:2px 9px;border-radius:100px;}
+.b200{background:rgba(255,214,0,.12);color:var(--y);}
+.b300{background:rgba(0,179,65,.12);color:var(--g);}
+.del-btn{background:rgba(232,0,13,.1);border:1px solid rgba(232,0,13,.2);
+  color:#ff5555;padding:4px 10px;border-radius:7px;font-size:10px;font-weight:900;cursor:pointer;}
+
+/* CANDIDATE MGMT CARD */
+.cand-mgmt-card{background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;margin-bottom:8px;}
+.cand-mgmt-photo{width:48px;height:64px;object-fit:cover;border-radius:8px;
+  background:rgba(255,255,255,.05);flex-shrink:0;}
+.cand-mgmt-info{flex:1;}
+.cand-mgmt-name{font-size:13px;font-weight:900;margin-bottom:2px;}
+.cand-mgmt-pos{font-size:11px;color:var(--y);font-weight:700;}
+.cand-mgmt-time{font-size:10px;color:var(--muted);}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:12px;}
+.search-wrap input{width:100%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:11px 14px 11px 40px;color:#fff;
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;outline:none;}
+.search-wrap input:focus{border-color:var(--y);}
+.search-si{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);}
+
+/* OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:999;
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+.spin{width:48px;height:48px;border:4px solid rgba(255,255,255,.08);
+  border-top-color:var(--g);border-radius:50%;animation:rot .7s linear infinite;}
+@keyframes rot{to{transform:rotate(360deg);}}
+.overlay p{font-weight:800;color:var(--muted);font-size:13px;}
+
+/* VOTER TRACKING */
+.voter-track-row{background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:10px;padding:10px 14px;margin-bottom:6px;font-size:12px;}
+.voter-track-name{font-weight:900;margin-bottom:2px;}
+.voter-track-voted{font-size:11px;color:var(--muted);}
+.voter-track-voted span{color:var(--g);font-weight:900;}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.export-btn{padding:10px 16px;border-radius:9px;background:linear-gradient(135deg,#7c3aed,#a855f7);
+  color:#fff;font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;
+  cursor:pointer;border:none;text-transform:uppercase;letter-spacing:1px;transition:all .2s;}
+.export-btn:hover{transform:translateY(-2px);}
+.danger-btn{padding:10px 16px;border-radius:9px;background:rgba(232,0,13,.15);
+  border:1px solid rgba(232,0,13,.3);color:#ff5555;font-family:'Nunito',sans-serif;
+  font-size:12px;font-weight:900;cursor:pointer;text-transform:uppercase;
+  letter-spacing:1px;transition:all .2s;}
+.danger-btn:hover{background:rgba(232,0,13,.25);}
+
+/* BLOCKED SCREENS */
+.blocked-wrap{text-align:center;padding:48px 20px;}
+.blocked-icon{font-size:72px;margin-bottom:16px;}
+.blocked-title{font-family:'Bebas Neue',sans-serif;font-size:44px;margin-bottom:10px;}
+
+/* LIVE INDICATOR */
+.live-dot{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(232,0,13,.12);border:1px solid rgba(232,0,13,.3);
+  color:#ff5555;font-size:11px;font-weight:900;padding:5px 12px;
+  border-radius:100px;letter-spacing:1px;}
+.live-dot::before{content:'';width:8px;height:8px;background:#ff5555;
+  border-radius:50%;animation:livepulse 1.2s infinite;}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.7);}}
+
+/* PHOTO LIGHTBOX */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:9999;
+  display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+.lightbox.on{display:flex;}
+.lightbox img{max-width:90vw;max-height:75vh;object-fit:contain;border-radius:12px;
+  box-shadow:0 20px 60px rgba(0,0,0,.8);}
+.lightbox-name{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;letter-spacing:2px;}
+.lightbox-pos{font-size:13px;color:var(--y);font-weight:700;}
+.lightbox-close{position:absolute;top:20px;right:20px;font-size:28px;cursor:pointer;
+  color:#fff;background:rgba(255,255,255,.1);border:none;border-radius:50%;
+  width:44px;height:44px;display:flex;align-items:center;justify-content:center;}
+
+/* PRINT STYLES */
+@media print{
+  .topbar,.vote-progress,.btn,.admin-tabs,.toolbar{display:none!important;}
+  body{background:#fff!important;color:#000!important;}
+  .print-result{page-break-after:always;}
+}
+
+/* MOBILE */
+@media(max-width:480px){
+  .card{padding:18px 14px;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .candidates-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- Photo Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt=""/>
+  <div class="lightbox-name" id="lightboxName"></div>
+  <div class="lightbox-pos" id="lightboxPos"></div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="overlay" id="overlay">
+  <div class="spin"></div>
+  <p id="overlayTxt">Please wait...</p>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo" onclick="showScreen('s-home')">FOSSAN</div>
+  <div class="topbar-nav">
+    <button class="nav-btn" onclick="showScreen('s-home')">🏠 Home</button>
+    <button class="nav-btn" onclick="showScreen('s-candidate')">📸 Candidates</button>
+    <button class="admin-lock" onclick="showAdminPrompt()" title="Admin Access">🔒</button>
+  </div>
+</div>
+
+<div class="wrap page-content">
+
+<!-- ═══════════════════════════════════════════
+     HOME SCREEN
+═══════════════════════════════════════════ -->
+<div class="screen on" id="s-home">
+  <div class="site-header">
+    <div class="header-pill">🗳️ Official Election Portal</div>
+    <h1>FOSSAN</h1>
+    <h2>ELECTION 2026</h2>
+    <p>Forensic Science Students Association of Nigeria<br/>Secure Digital Voting System</p>
+  </div>
+  <div class="flag"><span></span><span></span><span></span></div>
+
+  <!-- Election status will be injected here -->
+  <div id="homeStatus"></div>
+
+  <div class="card" style="text-align:center;">
+    <p style="font-size:13px;color:var(--muted);font-weight:700;line-height:1.8;">
+      🔒 This election uses <strong style="color:var(--g)">3-factor verification</strong><br/>
+      Only registered Forensic Science students can vote.<br/>
+      Each student can only vote <strong style="color:var(--y)">once</strong>.
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CANDIDATE SUBMISSION PORTAL
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-candidate">
+  <div class="card">
+    <div class="form-title">📸 Candidate Submission</div>
+    <div class="form-sub">Aspirants only — submit your details and portrait photo below.</div>
+
+    <div class="warn-note">
+      <div class="ico">⚠️</div>
+      <p>Your <strong>FULL NAME must be in CAPITAL LETTERS</strong>. Use your school reg number. Only one submission per position per person allowed.</p>
+    </div>
+
+    <div class="field">
+      <label>👤 Full Name (CAPITALS)</label>
+      <input type="text" id="c-name" placeholder="E.G. JOHN CHUKWUEMEKA OKAFOR"
+        style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()"/>
+    </div>
+
+    <div class="field">
+      <label>🎓 Registration Number</label>
+      <input type="text" id="c-reg" placeholder="e.g. 2023884001"/>
+    </div>
+
+    <div class="field">
+      <label>🏆 Position Contesting For</label>
+      <select id="c-position">
+        <option value="">-- Select your position --</option>
+        <option value="Assistant Director of Socials">Assistant Director of Socials</option>
+        <option value="Assistant Director of Sports">Assistant Director of Sports</option>
+        <option value="Assistant Public Relations Officer">Assistant Public Relations Officer</option>
+        <option value="Assistant Secretary General">Assistant Secretary General</option>
+        <option value="Director of Socials">Director of Socials</option>
+        <option value="Director of Sports">Director of Sports</option>
+        <option value="Director of Academics">Director of Academics</option>
+        <option value="Editor-in-Chief">Editor-in-Chief</option>
+        <option value="Public Relations Officer">Public Relations Officer</option>
+        <option value="Treasurer">Treasurer</option>
+        <option value="Financial Secretary">Financial Secretary</option>
+        <option value="Secretary General">Secretary General</option>
+        <option value="Vice President">Vice President</option>
+        <option value="President">President</option>
+      </select>
+    </div>
+
+    <!-- Photo Upload -->
+    <div class="field">
+      <label>📷 Portrait Photo (Full Portrait)</label>
+    </div>
+
+    <div class="photo-area" id="photoArea">
+      <img id="photoPreview" class="photo-preview" style="display:none;" alt="Preview"/>
+      <div id="photoPlaceholder">
+        <div style="font-size:48px;margin-bottom:10px;">📷</div>
+        <p style="font-size:13px;color:var(--muted);font-weight:700;">Tap to add your portrait photo</p>
+        <p style="font-size:11px;color:#3a4a5a;margin-top:4px;">Full portrait — face clearly visible</p>
+      </div>
+      <div class="photo-btns" style="margin-top:12px;">
+        <label class="photo-btn">
+          📁 Upload from Gallery
+          <input type="file" id="photoGallery" accept="image/*" style="display:none;" onchange="handlePhotoSelect(this)"/>
+        </label>
+        <label class="photo-btn">
+          📸 Take Photo
+          <input type="file" id="photoCamera" accept="image/*" capture="user" style="display:none;" onchange="handlePhotoSelect(this)"/>
+        </label>
+      </div>
+    </div>
+
+    <div class="err" id="c-err"></div>
+    <div class="success-msg" id="c-success"></div>
+    <button class="btn btn-green" onclick="submitCandidate()">Submit Candidacy →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     VOTER LOGIN
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-login">
+  <div class="card">
+    <div class="form-title">🗳️ Voter Login</div>
+    <div class="form-sub">Enter the exact details you used during registration.</div>
+
+    <div class="info-note">
+      <div class="ico">🔒</div>
+      <p>Use your <strong>exact registered details</strong> — same spelling, same capital/small letters as when you registered.</p>
+    </div>
+
+    <div class="field">
+      <label>👤 Full Name</label>
+      <input type="text" id="v-name" placeholder="Enter your full name as registered"/>
+    </div>
+    <div class="field">
+      <label>📧 Email Address</label>
+      <input type="email" id="v-email" placeholder="Enter your registered email"/>
+    </div>
+    <div class="field">
+      <label>🎓 Registration Number</label>
+      <input type="text" id="v-reg" placeholder="e.g. 2023884001"/>
+    </div>
+
+    <div class="err" id="v-err"></div>
+    <button class="btn btn-green" onclick="verifyVoter()">Verify & Proceed →</button>
+    <button class="btn btn-ghost" onclick="showScreen('s-home')">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     VOTING SCREEN
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-voting">
+  <div class="card" style="margin-bottom:8px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:var(--muted);">Voting as</div>
+        <div style="font-size:15px;font-weight:900;" id="voterNameDisplay"></div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:var(--muted);">Level</div>
+        <div style="font-size:15px;font-weight:900;color:var(--y);" id="voterLevelDisplay"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="votingPositions"></div>
+
+  <div class="card">
+    <div class="err" id="vote-err"></div>
+    <button class="btn btn-green" onclick="submitVotes()" id="submitVoteBtn">
+      ✅ Submit All Votes
+    </button>
+    <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px;font-weight:700;">
+      Make sure you have selected a candidate for every position before submitting!
+    </p>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="vote-progress">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="voteProgressBar" style="width:0%"></div>
+    </div>
+    <div class="progress-info">
+      <span class="progress-text">Positions Selected</span>
+      <span class="progress-count" id="voteProgressText">0 / 14</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ALREADY VOTED
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-voted">
+  <div class="card">
+    <div class="blocked-wrap">
+      <div class="blocked-icon">✅</div>
+      <div class="blocked-title" style="color:var(--g);">Already Voted!</div>
+      <p style="color:var(--muted);font-size:14px;font-weight:700;line-height:1.8;">
+        You have already cast your vote in this election.<br/>
+        Each student can only vote once.<br/><br/>
+        <strong style="color:var(--y);">Thank you for participating!</strong>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     VOTE SUCCESS
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-success">
+  <div class="card">
+    <div class="success-wrap">
+      <div class="check-anim">✓</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-size:48px;background:linear-gradient(135deg,#fff,var(--y));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Vote Cast!</h2>
+      <p style="color:var(--muted);font-size:14px;font-weight:700;line-height:1.8;">Your vote has been successfully recorded.<br/>Thank you for participating in FOSSAN Election 2026!</p>
+      <div class="conf-code">
+        <span>Confirmation Code</span>
+        <strong id="voteConfCode"></strong>
+      </div>
+      <p style="font-size:12px;color:#2a3a4a;margin-top:8px;line-height:1.8;">
+        📸 Screenshot this page as proof of voting.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ELECTION CLOSED
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-closed">
+  <div class="card">
+    <div class="blocked-wrap">
+      <div class="blocked-icon">🔒</div>
+      <div class="blocked-title" style="color:#ff5555;">Voting Closed</div>
+      <p style="color:var(--muted);font-size:14px;font-weight:700;line-height:1.8;">
+        The FOSSAN Election 2026 voting period has ended.<br/><br/>
+        <strong style="color:var(--y);">Thank you to all who participated!</strong>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ADMIN LOGIN PROMPT
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-admin-login">
+  <div class="card" style="margin-top:40px;">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:48px;margin-bottom:12px;">🔐</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--y);">Admin Access</div>
+      <p style="color:var(--muted);font-size:13px;font-weight:700;">Electoral Committee Only</p>
+    </div>
+    <div class="field">
+      <label>Admin Password</label>
+      <input type="password" id="adminPw" placeholder="Enter admin password"
+        onkeydown="if(event.key==='Enter')checkAdminPw()"/>
+    </div>
+    <div class="err" id="adminPwErr">⚠ Incorrect password!</div>
+    <button class="btn btn-yellow" onclick="checkAdminPw()">Enter Dashboard →</button>
+    <button class="btn btn-ghost" onclick="showScreen('s-home')">← Back</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ADMIN DASHBOARD
+═══════════════════════════════════════════ -->
+<div class="screen" id="s-admin">
+  <div class="card">
+    <div class="admin-header">
+      <div class="admin-title">📊 Dashboard</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-sm btn btn-ghost" onclick="loadAdmin()">↻ Refresh</button>
+        <button class="btn-sm btn btn-ghost" onclick="showScreen('s-home')">✕</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="adminStats">
+      <div class="stat-box"><div class="stat-num green" id="st-voters">—</div><div class="stat-lbl">Registered</div></div>
+      <div class="stat-box"><div class="stat-num yellow" id="st-voted">—</div><div class="stat-lbl">Voted</div></div>
+      <div class="stat-box"><div class="stat-num" id="st-turnout" style="color:#00b4ff;">—</div><div class="stat-lbl">Turnout</div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" onclick="switchTab('t-results')">📊 Results</button>
+      <button class="tab-btn" onclick="switchTab('t-voters')">👥 Voters</button>
+      <button class="tab-btn" onclick="switchTab('t-candidates')">📸 Candidates</button>
+      <button class="tab-btn" onclick="showTrackingTab()">🔒 Who Voted Who</button>
+    </div>
+
+    <!-- RESULTS TAB -->
+    <div class="tab-content on" id="t-results">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+        <div class="live-dot">🔴 LIVE RESULTS</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="export-btn" onclick="exportResultsPDF()" style="background:linear-gradient(135deg,#dc2626,#ef4444);">📄 Export PDF</button>
+          <button class="export-btn" onclick="printAllResults()">🖨️ Print All</button>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:12px;">Auto-refreshes every 30 seconds. Tap any photo to view full size.</p>
+      <div id="resultsContent">
+        <div style="text-align:center;padding:24px;color:var(--muted);">Loading results...</div>
+      </div>
+    </div>
+
+    <!-- VOTERS TAB -->
+    <div class="tab-content" id="t-voters">
+      <div class="toolbar">
+        <button class="export-btn" onclick="exportVotersCSV()">📥 Export CSV</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-si">🔍</span>
+        <input type="text" id="voterSearch" placeholder="Search voters..." oninput="filterVoters()"/>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Name</th><th>Reg No</th><th>Level</th><th>Voted</th>
+          </tr></thead>
+          <tbody id="votersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CANDIDATES TAB -->
+    <div class="tab-content" id="t-candidates">
+      <div class="toolbar">
+        <button class="danger-btn" onclick="clearAllCandidates()">🗑️ Clear All Candidates</button>
+      </div>
+      <div id="candidatesMgmt">
+        <div style="text-align:center;padding:24px;color:var(--muted);">Loading candidates...</div>
+      </div>
+    </div>
+
+    <!-- WHO VOTED WHO TAB - PASSWORD PROTECTED -->
+    <div class="tab-content" id="t-tracking">
+      <div id="tracking-locked" style="text-align:center;padding:40px 20px;">
+        <div style="font-size:56px;margin-bottom:14px;">🔐</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--y);margin-bottom:8px;">Super Admin Only</div>
+        <p style="color:var(--muted);font-size:13px;font-weight:700;margin-bottom:20px;line-height:1.7;">This section is restricted.<br/>Enter the Super Admin password to view.</p>
+        <div class="field" style="max-width:280px;margin:0 auto 12px;">
+          <input type="password" id="superPwInput" placeholder="Enter Super Admin password" onkeydown="if(event.key==='Enter')unlockTracking()"/>
+        </div>
+        <div class="err" id="superPwErr" style="max-width:280px;margin:0 auto;">⚠ Incorrect password!</div>
+        <button class="btn btn-yellow" style="max-width:280px;margin:8px auto 0;" onclick="unlockTracking()">Unlock →</button>
+      </div>
+      <div id="tracking-content" style="display:none;">
+        <div class="toolbar">
+          <button class="danger-btn" onclick="clearAllVotes()">🗑️ Clear All Votes</button>
+          <button class="btn-ghost" style="padding:10px 14px;border-radius:9px;font-size:12px;font-weight:900;cursor:pointer;" onclick="lockTracking()">🔒 Lock</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:14px;">Shows each voter and who they voted for.</p>
+        <div class="search-wrap">
+          <span class="search-si">🔍</span>
+          <input type="text" id="trackSearch" placeholder="Search by voter name..." oninput="filterTracking()"/>
+        </div>
+        <div id="trackingContent">
+          <div style="text-align:center;padding:24px;color:var(--muted);">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIGURATION
+// ═══════════════════════════════════════════════════
+const ADMIN_PW = 'FOSSANECRESULT12#';
+
+// TEST RUN: 8th April 6:00 PM - 7:00 PM
+const TEST_OPEN  = new Date('2026-04-08T18:00:00').getTime();
+const TEST_CLOSE = new Date('2026-04-08T19:00:00').getTime();
+
+// REAL ELECTION: 11th April 9:45 AM - 12:00 PM
+const ELECT_OPEN  = new Date('2026-04-11T09:45:00').getTime();
+const ELECT_CLOSE = new Date('2026-04-11T12:00:00').getTime();
+
+const POSITIONS = [
+  'Assistant Director of Socials','Assistant Director of Sports',
+  'Assistant Public Relations Officer','Assistant Secretary General',
+  'Director of Socials','Director of Sports','Director of Academics',
+  'Editor-in-Chief','Public Relations Officer','Treasurer',
+  'Financial Secretary','Secretary General','Vice President','President'
+];
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let currentVoter = null;
+let voteSelections = {};
+let allVoters = [];
+let allCandidates = [];
+let allVotesData = [];
+let photoBase64 = null;
+let adminLoaded = false;
+
+// ═══════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════
+window.bootApp = function() {
+  checkElectionWindow();
+};
+
+function checkElectionWindow() {
+  const now = Date.now();
+  const homeStatus = document.getElementById('homeStatus');
+  
+  // Check test run
+  if(now >= TEST_OPEN && now < TEST_CLOSE) {
+    showVotingOpen(homeStatus, 'TEST RUN', TEST_CLOSE);
+    return;
+  }
+  // Check real election
+  if(now >= ELECT_OPEN && now < ELECT_CLOSE) {
+    showVotingOpen(homeStatus, 'LIVE ELECTION', ELECT_CLOSE);
+    return;
+  }
+  // Before test run
+  if(now < TEST_OPEN) {
+    homeStatus.innerHTML = `
+      <div class="card"><div class="locked-screen">
+        <div class="locked-icon">🔒</div>
+        <div class="locked-title">Portal Locked</div>
+        <div class="locked-msg">The voting portal is not currently open.<br/>Please check back on election day.</div>
+      </div></div>`;
+    return;
+  }
+  // Between test and real
+  if(now >= TEST_CLOSE && now < ELECT_OPEN) {
+    homeStatus.innerHTML = `
+      <div class="card"><div class="locked-screen">
+        <div class="locked-icon">🔒</div>
+        <div class="locked-title">Portal Locked</div>
+        <div class="locked-msg">The voting portal is not currently open.<br/>Please check back on election day.</div>
+      </div></div>`;
+    return;
+  }
+  // After election
+  if(now >= ELECT_CLOSE) {
+    homeStatus.innerHTML = `
+      <div class="card"><div class="locked-screen">
+        <div class="locked-icon">🔒</div>
+        <div class="locked-title">Voting Closed</div>
+        <div class="locked-msg">The FOSSAN Election 2026 has ended.<br/><strong style="color:var(--y)">Thank you to all who participated!</strong></div>
+      </div></div>`;
+    return;
+  }
+  // Default locked state
+  homeStatus.innerHTML = `
+    <div class="card"><div class="locked-screen">
+      <div class="locked-icon">🔒</div>
+      <div class="locked-title">Portal Locked</div>
+      <div class="locked-msg">The voting portal is not currently open.<br/>Please check back on election day.</div>
+    </div></div>`;
+
+function showVotingOpen(el, label, closeTime) {
+  el.innerHTML = `
+    <div class="card"><div class="timer-section">
+      <div class="timer-badge badge-open">🟢 ${label} — VOTING OPEN</div>
+      <h2 style="font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--g);">Polls Are Open!</h2>
+      <div class="countdown-grid">
+        <div class="cd-unit"><div class="cd-num" id="oc-h">00</div><div class="cd-lbl">Hrs</div></div>
+        <div class="cd-unit"><div class="cd-num" id="oc-m">00</div><div class="cd-lbl">Mins</div></div>
+        <div class="cd-unit"><div class="cd-num" id="oc-s">00</div><div class="cd-lbl">Secs</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:16px;">until voting closes</p>
+      <button class="btn btn-green" onclick="showScreen('s-login')" style="max-width:280px;margin:0 auto;">
+        🗳️ Cast Your Vote Now →
+      </button>
+    </div></div>`;
+  startClosingTick(closeTime);
+}
+
+function startClosingTick(target) {
+  function tick() {
+    const diff = target - Date.now();
+    if(diff <= 0) { checkElectionWindow(); return; }
+    const h = Math.floor(diff/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    const p = n => String(n).padStart(2,'0');
+    const hEl = document.getElementById('oc-h');
+    const mEl = document.getElementById('oc-m');
+    const sEl = document.getElementById('oc-s');
+    if(hEl) hEl.textContent = p(h);
+    if(mEl) mEl.textContent = p(m);
+    if(sEl) sEl.textContent = p(s);
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+function showCountdown(el, label, target, dateStr) {
+  el.innerHTML = `
+    <div class="card"><div class="timer-section">
+      <div class="timer-badge badge-soon">⏳ ${label}</div>
+      <div class="countdown-grid">
+        <div class="cd-unit"><div class="cd-num" id="pc-d">00</div><div class="cd-lbl">Days</div></div>
+        <div class="cd-unit"><div class="cd-num" id="pc-h">00</div><div class="cd-lbl">Hrs</div></div>
+        <div class="cd-unit"><div class="cd-num" id="pc-m">00</div><div class="cd-lbl">Mins</div></div>
+        <div class="cd-unit"><div class="cd-num" id="pc-s">00</div><div class="cd-lbl">Secs</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);font-weight:700;">Opens: <strong style="color:#fff">${dateStr}</strong></p>
+    </div></div>`;
+  function tick() {
+    const diff = target - Date.now();
+    if(diff <= 0) { checkElectionWindow(); return; }
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor((diff%86400000)/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    const p = n => String(n).padStart(2,'0');
+    ['pc-d','pc-h','pc-m','pc-s'].forEach((id,i) => {
+      const el = document.getElementById(id);
+      if(el) el.textContent = p([d,h,m,s][i]);
+    });
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ═══════════════════════════════════════════════════
+// SCREEN MANAGEMENT
+// ═══════════════════════════════════════════════════
+window.showScreen = function(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+function loading(txt='Please wait...') {
+  document.getElementById('overlayTxt').textContent = txt;
+  document.getElementById('overlay').style.display = 'flex';
+}
+function done() { document.getElementById('overlay').style.display = 'none'; }
+
+// ═══════════════════════════════════════════════════
+// CANDIDATE PORTAL
+// ═══════════════════════════════════════════════════
+window.handlePhotoSelect = function(input) {
+  if(!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    photoBase64 = e.target.result;
+    const preview = document.getElementById('photoPreview');
+    const placeholder = document.getElementById('photoPlaceholder');
+    preview.src = photoBase64;
+    preview.style.display = 'block';
+    placeholder.style.display = 'none';
+  };
+  reader.readAsDataURL(input.files[0]);
+};
+
+window.submitCandidate = async function() {
+  const name = document.getElementById('c-name').value.trim().toUpperCase();
+  const reg  = document.getElementById('c-reg').value.trim();
+  const pos  = document.getElementById('c-position').value;
+  const errEl = document.getElementById('c-err');
+  const sucEl = document.getElementById('c-success');
+  errEl.style.display = 'none';
+  sucEl.style.display = 'none';
+
+  if(!name || !reg || !pos) {
+    errEl.textContent = '⚠ Please fill in all fields!';
+    errEl.style.display = 'block'; return;
+  }
+  if(!photoBase64) {
+    errEl.textContent = '⚠ Please upload or take your portrait photo!';
+    errEl.style.display = 'block'; return;
+  }
+
+  loading('Submitting your candidacy...');
+  try {
+    const { collection, getDocs, doc, setDoc, serverTimestamp } = window._fs;
+    const db = window._db;
+    const { ref, uploadString, getDownloadURL } = window._st;
+    const storage = window._storage;
+
+    // Check duplicate
+    const candId = reg.replace(/\//g,'-') + '_' + pos.replace(/\s/g,'_');
+    const existing = await window._fs.getDoc(window._fs.doc(db,'candidates',candId));
+    if(existing.exists()) {
+      done();
+      errEl.textContent = '⚠ You have already submitted for this position!';
+      errEl.style.display = 'block'; return;
+    }
+
+    // Upload photo to Firebase Storage
+    let photoURL = '';
+    try {
+      const storageRef = ref(storage, `candidates/${candId}.jpg`);
+      await uploadString(storageRef, photoBase64, 'data_url');
+      photoURL = await getDownloadURL(storageRef);
+    } catch(e) {
+      // If storage fails, store base64 directly
+      photoURL = photoBase64;
+    }
+
+    // Save to Firestore
+    await setDoc(window._fs.doc(db,'candidates',candId), {
+      name, regNumber: reg, position: pos,
+      photoURL, submittedAt: serverTimestamp()
+    });
+
+    done();
+    sucEl.textContent = '✅ Candidacy submitted successfully! Admin will review your submission.';
+    sucEl.style.display = 'block';
+
+    // Reset form
+    document.getElementById('c-name').value = '';
+    document.getElementById('c-reg').value = '';
+    document.getElementById('c-position').value = '';
+    photoBase64 = null;
+    document.getElementById('photoPreview').style.display = 'none';
+    document.getElementById('photoPlaceholder').style.display = 'block';
+
+  } catch(e) {
+    done();
+    errEl.textContent = '⚠ Error submitting. Check internet and try again.';
+    errEl.style.display = 'block';
+    console.error(e);
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// VOTER VERIFICATION
+// ═══════════════════════════════════════════════════
+window.verifyVoter = async function() {
+  // Check election window first
+  const now = Date.now();
+  const inTestRun = now >= TEST_OPEN && now < TEST_CLOSE;
+  const inRealElection = now >= ELECT_OPEN && now < ELECT_CLOSE;
+  const errEl = document.getElementById('v-err');
+
+  if(!inTestRun && !inRealElection) {
+    errEl.textContent = '⚠ Voting is not currently open!';
+    errEl.style.display = 'block'; return;
+  }
+
+  const name  = document.getElementById('v-name').value.trim();
+  const email = document.getElementById('v-email').value.trim().toLowerCase();
+  const reg   = document.getElementById('v-reg').value.trim();
+  errEl.style.display = 'none';
+
+  if(!name || !email || !reg) {
+    errEl.textContent = '⚠ Please fill in all 3 fields!';
+    errEl.style.display = 'block'; return;
+  }
+
+  loading('Verifying your details...');
+  try {
+    const { doc, getDoc } = window._fs;
+    const db = window._db;
+    const safeReg = reg.replace(/\//g,'-').replace(/\s/g,'_');
+    const voterDoc = await getDoc(doc(db,'registeredVoters',safeReg));
+
+    if(!voterDoc.exists()) {
+      done();
+      errEl.textContent = '⚠ Registration number not found. You must register first!';
+      errEl.style.display = 'block'; return;
+    }
+
+    const voter = voterDoc.data();
+
+    // 3-factor check (case-sensitive name and email)
+    if(voter.name !== name || voter.email !== email.toLowerCase()) {
+      done();
+      errEl.textContent = '⚠ Details do not match our records. Check your name, email and reg number — exactly as you registered!';
+      errEl.style.display = 'block'; return;
+    }
+
+    // Check already voted
+    if(voter.voted) {
+      done();
+      showScreen('s-voted');
+      return;
+    }
+
+    currentVoter = { ...voter, id: safeReg };
+    done();
+    await loadVotingScreen();
+
+  } catch(e) {
+    done();
+    errEl.textContent = '⚠ Error verifying. Check your internet!';
+    errEl.style.display = 'block';
+    console.error(e);
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// VOTING SCREEN
+// ═══════════════════════════════════════════════════
+async function loadVotingScreen() {
+  loading('Loading candidates...');
+  try {
+    const { collection, getDocs } = window._fs;
+    const snap = await getDocs(collection(window._db,'candidates'));
+    allCandidates = [];
+    snap.forEach(d => allCandidates.push({id:d.id,...d.data()}));
+
+    document.getElementById('voterNameDisplay').textContent = currentVoter.name;
+    document.getElementById('voterLevelDisplay').textContent = currentVoter.level || 'N/A';
+
+    // Remove any old position screens
+    document.querySelectorAll('.voting-position-screen').forEach(el => el.remove());
+
+    voteSelections = {};
+    const container = document.body;
+
+    POSITIONS.forEach((pos, idx) => {
+      const posCands = allCandidates.filter(c => c.position === pos);
+      const isLast = idx === POSITIONS.length - 1;
+      const pct = Math.round(((idx+1)/POSITIONS.length)*100);
+
+      const div = document.createElement('div');
+      div.className = 'voting-position-screen';
+      div.id = `vpos-${idx}`;
+
+      let bodyHTML = '';
+      if(posCands.length === 0) {
+        bodyHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:14px;">
+          <div style="font-size:48px;">🚫</div>
+          <p style="color:var(--muted);font-weight:700;font-size:14px;text-align:center;">No candidates submitted<br/>for this position yet.</p>
+        </div>`;
+        voteSelections[pos] = '__none__';
+      } else if(posCands.length === 1) {
+        voteSelections[pos] = posCands[0].id;
+        bodyHTML = `<div class="vpos-grid-1">
+          <div class="vcand selected" style="max-width:240px;width:100%;">
+            ${posCands[0].photoURL ? `<img class="vcand-photo" style="max-height:320px;" src="${posCands[0].photoURL}" alt="${posCands[0].name}"/>` : `<div class="vcand-placeholder" style="height:280px;">👤</div>`}
+            <div class="vcand-name-wrap"><div class="vcand-name">${posCands[0].name}</div><div class="vcand-auto">✅ Auto Selected</div></div>
+          </div>
+        </div>`;
+      } else if(posCands.length === 2) {
+        bodyHTML = `<div class="vpos-grid-2">
+          ${posCands.map(c => `
+            <div class="vcand vcand-full" id="vcand-${c.id}" onclick="selectVCand('${pos}',${idx},'${c.id}')">
+              ${c.photoURL ? `<img class="vcand-photo vcand-photo-2" src="${c.photoURL}" alt="${c.name}" style="flex:1;width:100%;object-fit:cover;object-position:top;"/>` : `<div class="vcand-placeholder" style="flex:1;">👤</div>`}
+              <div class="vcand-name-wrap"><div class="vcand-name">${c.name}</div></div>
+            </div>`).join('')}
+        </div>`;
+      } else {
+        // 3+ candidates
+        bodyHTML = `<div class="vpos-grid-3">
+          ${posCands.map((c, ci) => {
+            const isOdd = posCands.length % 2 !== 0;
+            const isLast3 = isOdd && ci === posCands.length - 1;
+            return `<div class="vcand ${isLast3?'span-2':''}" id="vcand-${c.id}" onclick="selectVCand('${pos}',${idx},'${c.id}')" style="${isLast3?'grid-column:span 2;':''}" >
+              ${c.photoURL ? `<img class="vcand-photo vcand-photo-3top" src="${c.photoURL}" alt="${c.name}" style="${isLast3?'aspect-ratio:16/9;object-position:center 20%;':''}"/>` : `<div class="vcand-placeholder vcand-photo-3top">👤</div>`}
+              <div class="vcand-name-wrap"><div class="vcand-name">${c.name}</div></div>
+            </div>`;
+          }).join('')}
+        </div>`;
+      }
+
+      div.innerHTML = `
+        <div class="vpos-progress"><div class="vpos-progress-fill" style="width:${pct}%"></div></div>
+        <div class="vpos-header">
+          <div class="vpos-number">Position ${idx+1} of ${POSITIONS.length}</div>
+          <div class="vpos-name">${pos.toUpperCase()}</div>
+          <div class="vpos-instruction">${posCands.length === 1 ? '🔵 Uncontested — Automatically selected' : posCands.length === 0 ? '⚠️ No candidates yet' : '👆 Tap to select one candidate'}</div>
+        </div>
+        <div class="vpos-body">${bodyHTML}</div>
+        <div class="vpos-nav">
+          ${idx > 0 ? `<button class="vpos-back" onclick="vposGo(${idx},${idx-1})">← Back</button>` : '<div></div>'}
+          <div class="vpos-counter">${idx+1} / ${POSITIONS.length}</div>
+          <button class="vpos-next" id="vnext-${idx}" onclick="${isLast ? `showVoteSubmit()` : `vposGo(${idx},${idx+1})`}" 
+            ${(posCands.length === 0 || posCands.length === 1) ? '' : 'disabled'}>
+            ${isLast ? '✅ Review & Submit' : 'Next Position →'}
+          </button>
+        </div>`;
+
+      container.appendChild(div);
+    });
+
+    done();
+    showScreen('s-voting');
+    vposGo(-1, 0);
+
+  } catch(e) {
+    done();
+    console.error(e);
+    alert('Error loading candidates. Check internet!');
+  }
+}
+
+window.vposGo = function(fromIdx, toIdx) {
+  if(fromIdx >= 0) {
+    const from = document.getElementById(`vpos-${fromIdx}`);
+    if(from) from.classList.remove('on');
+  }
+  const to = document.getElementById(`vpos-${toIdx}`);
+  if(to) { to.classList.add('on'); window.scrollTo(0,0); }
+};
+
+window.selectVCand = function(pos, posIdx, candId) {
+  const posCands = allCandidates.filter(c => c.position === pos);
+  posCands.forEach(c => {
+    const el = document.getElementById(`vcand-${c.id}`);
+    if(el) el.classList.remove('selected');
+  });
+  const el = document.getElementById(`vcand-${candId}`);
+  if(el) el.classList.add('selected');
+  voteSelections[pos] = candId;
+  const btn = document.getElementById(`vnext-${posIdx}`);
+  if(btn) btn.disabled = false;
+  updateVoteProgress();
+};
+
+window.showVoteSubmit = function() {
+  // Hide all position screens
+  document.querySelectorAll('.voting-position-screen').forEach(el => el.classList.remove('on'));
+  showScreen('s-voting');
+};
+
+function buildCandCard(c, pos, selected, uncontested) {
+  const photoHTML = c.photoURL
+    ? `<img class="cand-photo" src="${c.photoURL}" alt="${c.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+       <div class="cand-photo-placeholder" style="display:none;">👤</div>`
+    : `<div class="cand-photo-placeholder">👤</div>`;
+
+  if(uncontested) {
+    return `<div class="candidate-card selected" style="max-width:160px;margin:0 auto;">
+      ${photoHTML}
+      <div class="cand-name">${c.name}</div>
+      <div class="cand-uncontested">✅ Auto Selected</div>
+    </div>`;
+  }
+
+  return `<div class="candidate-card ${selected?'selected':''}" id="cand-${c.id}"
+    onclick="selectCandidate('${pos}','${c.id}')">
+    ${photoHTML}
+    <div class="cand-name">${c.name}</div>
+  </div>`;
+}
+
+window.selectCandidate = function(pos, candId) {
+  // Deselect previous
+  const posIdx = POSITIONS.indexOf(pos);
+  const posCands = allCandidates.filter(c => c.position === pos);
+  posCands.forEach(c => {
+    const el = document.getElementById(`cand-${c.id}`);
+    if(el) el.classList.remove('selected');
+  });
+
+  // Select new
+  const el = document.getElementById(`cand-${candId}`);
+  if(el) el.classList.add('selected');
+  voteSelections[pos] = candId;
+
+  // Mark position card
+  const card = document.getElementById(`pos-${posIdx}`);
+  if(card) card.classList.add('voted');
+
+  updateVoteProgress();
+};
+
+function updateVoteProgress() {
+  const total = POSITIONS.length;
+  const selected = Object.keys(voteSelections).length;
+  const pct = (selected/total)*100;
+  const bar = document.getElementById('voteProgressBar');
+  const txt = document.getElementById('voteProgressText');
+  if(bar) bar.style.width = pct+'%';
+  if(txt) txt.textContent = `${selected} / ${total}`;
+}
+
+window.submitVotes = async function() {
+  const errEl = document.getElementById('vote-err');
+  errEl.style.display = 'none';
+
+  // Check all positions voted
+  const missingPositions = POSITIONS.filter(pos => {
+    const posCands = allCandidates.filter(c => c.position === pos);
+    if(posCands.length === 0) return false;
+    return !voteSelections[pos] || voteSelections[pos] === '';
+  });
+
+  if(missingPositions.length > 0) {
+    errEl.textContent = `⚠ Please select a candidate for: ${missingPositions.slice(0,3).join(', ')}${missingPositions.length > 3 ? '...' : ''}`;
+    errEl.style.display = 'block';
+    // Scroll to first missing
+    const firstMissing = POSITIONS.indexOf(missingPositions[0]);
+    const el = document.getElementById(`pos-${firstMissing}`);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+
+  loading('Submitting your votes...');
+  try {
+    const { doc, setDoc, updateDoc, serverTimestamp, getDoc } = window._fs;
+    const db = window._db;
+
+    // Double-check not already voted
+    const voterCheck = await getDoc(doc(db,'registeredVoters',currentVoter.id));
+    if(voterCheck.data()?.voted) {
+      done();
+      showScreen('s-voted');
+      return;
+    }
+
+    const confCode = 'VOTE-' + Math.random().toString(36).substring(2,5).toUpperCase() + '-' + Date.now().toString().slice(-4);
+
+    // Save individual votes for tracking
+    await setDoc(doc(db,'votes',currentVoter.id), {
+      voterName: currentVoter.name,
+      voterReg: currentVoter.regNumber,
+      voterLevel: currentVoter.level,
+      voterEmail: currentVoter.email,
+      selections: voteSelections,
+      confirmationCode: confCode,
+      votedAt: serverTimestamp()
+    });
+
+    // Update results tally
+    for(const [pos, candId] of Object.entries(voteSelections)) {
+      const resultId = pos.replace(/\s/g,'_');
+      const resultRef = doc(db,'results',resultId);
+      const resultDoc = await getDoc(resultRef);
+
+      if(resultDoc.exists()) {
+        const data = resultDoc.data();
+        const levelKey = currentVoter.level === '200L' ? 'votes200L' : 'votes300L';
+        const candData = data[candId] || {total:0, votes200L:0, votes300L:0};
+        candData.total = (candData.total||0) + 1;
+        candData[levelKey] = (candData[levelKey]||0) + 1;
+        await updateDoc(resultRef, {[candId]: candData, lastUpdated: serverTimestamp()});
+      } else {
+        const levelKey = currentVoter.level === '200L' ? 'votes200L' : 'votes300L';
+        await setDoc(resultRef, {
+          [candId]: {total:1, [levelKey]:1},
+          lastUpdated: serverTimestamp()
+        });
+      }
+    }
+
+    // Mark voter as voted
+    await updateDoc(doc(db,'registeredVoters',currentVoter.id), {
+      voted: true, votedAt: serverTimestamp(), confirmationCode: confCode
+    });
+
+    done();
+    document.getElementById('voteConfCode').textContent = confCode;
+    showScreen('s-success');
+    currentVoter = null;
+    voteSelections = {};
+
+  } catch(e) {
+    done();
+    errEl.textContent = '⚠ Error submitting votes. Check internet and try again!';
+    errEl.style.display = 'block';
+    console.error(e);
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════
+window.showAdminPrompt = function() {
+  showScreen('s-admin-login');
+};
+
+window.checkAdminPw = function() {
+  const pw = document.getElementById('adminPw').value;
+  const errEl = document.getElementById('adminPwErr');
+  if(pw !== ADMIN_PW) {
+    errEl.style.display = 'block'; return;
+  }
+  errEl.style.display = 'none';
+  document.getElementById('adminPw').value = '';
+  showScreen('s-admin');
+  if(!adminLoaded) { loadAdmin(); adminLoaded = true; }
+};
+
+window.loadAdmin = async function() {
+  loading('Loading dashboard...');
+  try {
+    const { collection, getDocs } = window._fs;
+    const db = window._db;
+
+    // Load voters
+    const votersSnap = await getDocs(collection(db,'registeredVoters'));
+    allVoters = [];
+    votersSnap.forEach(d => allVoters.push({id:d.id,...d.data()}));
+
+    // Load candidates
+    const candsSnap = await getDocs(collection(db,'candidates'));
+    allCandidates = [];
+    candsSnap.forEach(d => allCandidates.push({id:d.id,...d.data()}));
+
+    // Load votes
+    const votesSnap = await getDocs(collection(db,'votes'));
+    allVotesData = [];
+    votesSnap.forEach(d => allVotesData.push({id:d.id,...d.data()}));
+
+    // Load results
+    const resultsSnap = await getDocs(collection(db,'results'));
+    const resultsMap = {};
+    resultsSnap.forEach(d => resultsMap[d.id] = d.data());
+
+    const voted = allVoters.filter(v => v.voted).length;
+    const total = allVoters.length;
+    const turnout = total > 0 ? Math.round((voted/total)*100) : 0;
+
+    document.getElementById('st-voters').textContent = total;
+    document.getElementById('st-voted').textContent = voted;
+    document.getElementById('st-turnout').textContent = turnout + '%';
+
+    renderResults(resultsMap);
+    renderVotersTable(allVoters);
+    renderCandidatesMgmt(allCandidates);
+    renderTracking(allVotesData);
+    startLiveRefresh();
+    done();
+
+  } catch(e) {
+    done();
+    console.error(e);
+    alert('Error loading admin data!');
+  }
+};
+
+function renderResults(resultsMap) {
+  window._lastResultsMap = resultsMap;
+  const container = document.getElementById('resultsContent');
+  let html = '';
+
+  POSITIONS.forEach(pos => {
+    const posKey = pos.replace(/\s/g,'_');
+    const posResult = resultsMap[posKey] || {};
+    const posCands = allCandidates.filter(c => c.position === pos);
+
+    if(posCands.length === 0) return;
+
+    const candResults = posCands.map(c => {
+      const data = posResult[c.id] || {total:0,votes200L:0,votes300L:0};
+      return {...c, total:data.total||0, votes200L:data.votes200L||0, votes300L:data.votes300L||0};
+    }).sort((a,b) => b.total - a.total);
+
+    const maxVotes = candResults[0]?.total || 1;
+
+    html += `<div class="result-position print-result">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="result-pos-title">${pos.toUpperCase()}</div>
+        <button onclick="printPositionResult('${pos}')" style="background:rgba(26,86,219,.15);border:1px solid rgba(26,86,219,.3);color:#3b82f6;font-size:11px;font-weight:900;padding:5px 12px;border-radius:100px;cursor:pointer;">🖨️ Print</button>
+      </div>
+      <div class="result-candidates">`;
+
+    candResults.forEach((c, idx) => {
+      const pct = maxVotes > 0 ? (c.total/maxVotes)*100 : 0;
+      const isWinner = idx === 0 && c.total > 0;
+      const photoHTML = c.photoURL
+        ? `<img class="result-cand-photo" src="${c.photoURL}" alt="${c.name}" 
+            onclick="openLightbox('${c.photoURL}','${c.name}','${pos}')" 
+            style="cursor:pointer;" title="Click to view full size"/>`
+        : `<div class="result-cand-photo" style="display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;" onclick="alert('No photo submitted')">👤</div>`;
+
+      html += `<div class="result-cand ${isWinner?'winner':''}">
+        <div class="result-cand-top">
+          ${photoHTML}
+          <div class="result-cand-info">
+            <div class="result-cand-name">${c.name}${isWinner?'<span class="winner-crown">👑</span>':''}</div>
+            <div class="result-cand-votes">${c.total} vote${c.total!==1?'s':''}</div>
+            <div class="result-level">
+              <span class="lvl-badge lvl-200">200L: ${c.votes200L}</span>
+              <span class="lvl-badge lvl-300">300L: ${c.votes300L}</span>
+            </div>
+          </div>
+        </div>
+        <div class="result-bar"><div class="result-bar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  container.innerHTML = html || '<p style="color:var(--muted);text-align:center;padding:20px;">No votes recorded yet.</p>';
+}
+
+function renderVotersTable(list) {
+  const tb = document.getElementById('votersTbody');
+  if(!list.length) {
+    tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No voters found.</td></tr>';
+    return;
+  }
+  tb.innerHTML = list.map((v,i) => `<tr>
+    <td style="color:var(--muted);">${i+1}</td>
+    <td style="font-weight:800;">${v.name||'—'}</td>
+    <td style="color:var(--y);font-size:11px;">${v.regNumber||'—'}</td>
+    <td><span class="badge ${v.level==='200L'?'b200':'b300'}">${v.level||'—'}</span></td>
+    <td>${v.voted?'<span style="color:var(--g);font-weight:900;">✅ Voted</span>':'<span style="color:var(--muted);">Pending</span>'}</td>
+  </tr>`).join('');
+}
+
+function renderCandidatesMgmt(list) {
+  const container = document.getElementById('candidatesMgmt');
+  if(!list.length) {
+    container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:20px;">No candidates submitted yet.</p>';
+    return;
+  }
+
+  // Group by position
+  let html = '';
+  POSITIONS.forEach(pos => {
+    const posCands = list.filter(c => c.position === pos);
+    if(!posCands.length) return;
+    html += `<div style="margin-bottom:16px;">
+      <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:var(--y);margin-bottom:8px;">${pos}</div>`;
+    posCands.forEach(c => {
+      const photoHTML = c.photoURL
+        ? `<img class="cand-mgmt-photo" src="${c.photoURL}" alt="${c.name}"/>`
+        : `<div class="cand-mgmt-photo" style="display:flex;align-items:center;justify-content:center;font-size:24px;">👤</div>`;
+      html += `<div class="cand-mgmt-card">
+        ${photoHTML}
+        <div class="cand-mgmt-info">
+          <div class="cand-mgmt-name">${c.name}</div>
+          <div class="cand-mgmt-pos">${c.regNumber}</div>
+        </div>
+        <button class="del-btn" onclick="deleteCandidate('${c.id}','${c.name}')">✕</button>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function renderTracking(votesList) {
+  const container = document.getElementById('trackingContent');
+  if(!votesList.length) {
+    container.innerHTML = '<p style="color:var(--muted);text-align:center;padding:20px;">No votes recorded yet.</p>';
+    return;
+  }
+  let html = '';
+  votesList.forEach(v => {
+    const selections = v.selections || {};
+    const selText = Object.entries(selections).map(([pos,candId]) => {
+      const cand = allCandidates.find(c => c.id === candId);
+      return `<div style="font-size:11px;color:var(--muted);font-weight:700;">
+        <span style="color:var(--y);">${pos}:</span> ${cand?.name || candId}
+      </div>`;
+    }).join('');
+
+    html += `<div class="voter-track-row" id="track-${v.id}">
+      <div class="voter-track-name">${v.voterName} <span class="badge ${v.voterLevel==='200L'?'b200':'b300'}">${v.voterLevel||''}</span></div>
+      <div style="margin-top:6px;">${selText}</div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+// ADMIN ACTIONS
+// ═══════════════════════════════════════════════════
+window.showTrackingTab = function() {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('t-tracking').classList.add('on');
+  event.target.classList.add('active');
+};
+
+window.unlockTracking = function() {
+  const pw = document.getElementById('superPwInput').value;
+  const errEl = document.getElementById('superPwErr');
+  if(pw !== ADMIN_PW) {
+    errEl.style.display = 'block'; return;
+  }
+  errEl.style.display = 'none';
+  document.getElementById('superPwInput').value = '';
+  document.getElementById('tracking-locked').style.display = 'none';
+  document.getElementById('tracking-content').style.display = 'block';
+  renderTracking(allVotesData);
+};
+
+window.lockTracking = function() {
+  document.getElementById('tracking-locked').style.display = 'block';
+  document.getElementById('tracking-content').style.display = 'none';
+};
+  const q = document.getElementById('voterSearch').value.toLowerCase();
+  renderVotersTable(allVoters.filter(v =>
+    (v.name||'').toLowerCase().includes(q) ||
+    (v.regNumber||'').toLowerCase().includes(q)
+  ));
+};
+
+window.filterTracking = function() {
+  const q = document.getElementById('trackSearch').value.toLowerCase();
+  renderTracking(allVotesData.filter(v =>
+    (v.voterName||'').toLowerCase().includes(q)
+  ));
+};
+
+window.switchTab = function(tabId) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('on'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('on');
+  event.target.classList.add('active');
+};
+
+window.deleteCandidate = async function(id, name) {
+  if(!confirm(`Remove ${name} from candidates?`)) return;
+  loading('Removing...');
+  try {
+    await window._fs.deleteDoc(window._fs.doc(window._db,'candidates',id));
+    done();
+    loadAdmin();
+  } catch(e) { done(); alert('Error: '+e.message); }
+};
+
+window.clearAllCandidates = async function() {
+  if(!confirm('⚠️ Delete ALL candidates? This cannot be undone!')) return;
+  loading('Clearing candidates...');
+  try {
+    const { collection, getDocs, deleteDoc, doc } = window._fs;
+    const snap = await getDocs(collection(window._db,'candidates'));
+    for(const d of snap.docs) await deleteDoc(doc(window._db,'candidates',d.id));
+    done();
+    loadAdmin();
+  } catch(e) { done(); alert('Error: '+e.message); }
+};
+
+window.clearAllVotes = async function() {
+  if(!confirm('⚠️ Clear ALL votes and results? This is used for test run cleanup!')) return;
+  if(!confirm('Are you absolutely sure? All votes will be permanently deleted!')) return;
+  loading('Clearing all votes...');
+  try {
+    const { collection, getDocs, deleteDoc, doc, updateDoc } = window._fs;
+    const db = window._db;
+
+    // Delete votes collection
+    const votesSnap = await getDocs(collection(db,'votes'));
+    for(const d of votesSnap.docs) await deleteDoc(doc(db,'votes',d.id));
+
+    // Delete results collection
+    const resultsSnap = await getDocs(collection(db,'results'));
+    for(const d of resultsSnap.docs) await deleteDoc(doc(db,'results',d.id));
+
+    // Reset voted status on all voters
+    const votersSnap = await getDocs(collection(db,'registeredVoters'));
+    for(const d of votersSnap.docs) {
+      if(d.data().voted) await updateDoc(doc(db,'registeredVoters',d.id),{voted:false,votedAt:null});
+    }
+
+    done();
+    alert('✅ All votes cleared! Ready for real election.');
+    loadAdmin();
+  } catch(e) { done(); alert('Error: '+e.message); }
+};
+
+// ═══════════════════════════════════════════════════
+// LIGHTBOX
+// ═══════════════════════════════════════════════════
+window.openLightbox = function(photoURL, name, pos) {
+  document.getElementById('lightboxImg').src = photoURL;
+  document.getElementById('lightboxName').textContent = name;
+  document.getElementById('lightboxPos').textContent = pos;
+  document.getElementById('lightbox').classList.add('on');
+};
+window.closeLightbox = function() {
+  document.getElementById('lightbox').classList.remove('on');
+};
+
+// ═══════════════════════════════════════════════════
+// LIVE AUTO-REFRESH
+// ═══════════════════════════════════════════════════
+let liveRefreshInterval = null;
+function startLiveRefresh() {
+  if(liveRefreshInterval) clearInterval(liveRefreshInterval);
+  liveRefreshInterval = setInterval(async () => {
+    const activeTab = document.querySelector('.tab-content.on');
+    if(activeTab?.id === 't-results') {
+      try {
+        const { collection, getDocs } = window._fs;
+        const resultsSnap = await getDocs(collection(window._db,'results'));
+        const resultsMap = {};
+        resultsSnap.forEach(d => resultsMap[d.id] = d.data());
+        const votedCount = allVoters.filter(v => v.voted).length;
+        // Re-render results silently
+        renderResults(resultsMap);
+      } catch(e) {}
+    }
+  }, 30000);
+}
+
+// ═══════════════════════════════════════════════════
+// PRINT POSITION AS IMAGE
+// ═══════════════════════════════════════════════════
+window.printPositionResult = function(posName) {
+  const posKey = posName.replace(/\s/g,'_');
+  const posCands = allCandidates.filter(c => c.position === posName);
+  
+  let html = `<html><head><title>${posName} Results</title>
+  <style>
+    body{font-family:Arial,sans-serif;background:#fff;padding:30px;text-align:center;}
+    h1{color:#1a1a2e;font-size:28px;margin-bottom:4px;}
+    h2{color:#FFD600;font-size:18px;margin-bottom:30px;background:#1a1a2e;padding:10px;border-radius:8px;}
+    .cands{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin:20px 0;}
+    .cand{background:#f8f9fa;border:3px solid #e0e0e0;border-radius:12px;padding:16px;width:160px;}
+    .cand.winner{border-color:#FFD600;background:#fffde7;}
+    .cand img{width:120px;height:160px;object-fit:cover;border-radius:8px;margin-bottom:8px;}
+    .cand-name{font-weight:900;font-size:13px;margin-bottom:4px;}
+    .cand-votes{font-size:24px;font-weight:900;color:#1a56db;}
+    .cand-levels{font-size:11px;color:#666;margin-top:4px;}
+    .winner-tag{background:#FFD600;color:#000;font-size:11px;font-weight:900;
+      padding:3px 10px;border-radius:100px;display:inline-block;margin-top:6px;}
+    .footer{margin-top:30px;font-size:12px;color:#999;}
+  </style></head><body>
+  <h1>FOSSAN ELECTION 2026</h1>
+  <h2>${posName.toUpperCase()}</h2>
+  <div class="cands">`;
+
+  const sorted = [...posCands].sort((a,b) => {
+    const aVotes = window._lastResultsMap?.[posKey]?.[a.id]?.total || 0;
+    const bVotes = window._lastResultsMap?.[posKey]?.[b.id]?.total || 0;
+    return bVotes - aVotes;
+  });
+
+  sorted.forEach((c, i) => {
+    const data = window._lastResultsMap?.[posKey]?.[c.id] || {total:0,votes200L:0,votes300L:0};
+    html += `<div class="cand ${i===0&&data.total>0?'winner':''}">
+      ${c.photoURL ? `<img src="${c.photoURL}" alt="${c.name}"/>` : '<div style="width:120px;height:160px;background:#eee;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 8px;">👤</div>'}
+      <div class="cand-name">${c.name}</div>
+      <div class="cand-votes">${data.total} votes</div>
+      <div class="cand-levels">200L: ${data.votes200L} | 300L: ${data.votes300L}</div>
+      ${i===0&&data.total>0?'<div class="winner-tag">👑 LEADING</div>':''}
+    </div>`;
+  });
+
+  html += `</div>
+  <div class="footer">FOSSAN Election 2026 — Official Results — ${new Date().toLocaleString('en-NG')}</div>
+  </body></html>`;
+
+  const win = window.open('','_blank');
+  win.document.write(html);
+  win.document.close();
+  win.print();
+};
+
+window.printAllResults = function() {
+  window.print();
+};
+
+// ═══════════════════════════════════════════════════
+// PDF EXPORT
+// ═══════════════════════════════════════════════════
+window.exportResultsPDF = function() {
+  const positions = POSITIONS;
+  let html = `<html><head><title>FOSSAN Election 2026 Results</title>
+  <style>
+    body{font-family:Arial,sans-serif;background:#fff;padding:20px;color:#000;}
+    .header{text-align:center;border-bottom:3px solid #1a56db;padding-bottom:16px;margin-bottom:20px;}
+    h1{color:#1a1a2e;font-size:26px;margin-bottom:4px;}
+    h3{color:#666;font-size:14px;}
+    .position{margin-bottom:24px;page-break-inside:avoid;}
+    .pos-title{background:#1a56db;color:#fff;padding:8px 14px;border-radius:8px;
+      font-size:14px;font-weight:900;margin-bottom:10px;}
+    .cand-row{display:flex;align-items:center;gap:12px;padding:8px;
+      background:#f8f9fa;border-radius:8px;margin-bottom:6px;}
+    .cand-row.winner{background:#fffde7;border:2px solid #FFD600;}
+    .cand-photo{width:40px;height:53px;object-fit:cover;border-radius:6px;}
+    .cand-name{font-weight:900;font-size:13px;flex:1;}
+    .cand-votes{font-size:18px;font-weight:900;color:#1a56db;}
+    .cand-level{font-size:11px;color:#666;}
+    .footer{text-align:center;margin-top:30px;padding-top:16px;
+      border-top:1px solid #eee;font-size:11px;color:#999;}
+    .summary{background:#1a1a2e;color:#fff;padding:14px;border-radius:10px;
+      margin-bottom:20px;display:flex;gap:20px;justify-content:center;text-align:center;}
+    .sum-item .num{font-size:28px;font-weight:900;color:#FFD600;}
+    .sum-item .lbl{font-size:11px;color:#aaa;}
+  </style></head><body>
+  <div class="header">
+    <h1>🗳️ FOSSAN ELECTION 2026</h1>
+    <h3>Official Election Results — ${new Date().toLocaleString('en-NG')}</h3>
+  </div>
+  <div class="summary">
+    <div class="sum-item"><div class="num">${allVoters.length}</div><div class="lbl">Registered</div></div>
+    <div class="sum-item"><div class="num">${allVoters.filter(v=>v.voted).length}</div><div class="lbl">Voted</div></div>
+    <div class="sum-item"><div class="num">${allVoters.length>0?Math.round((allVoters.filter(v=>v.voted).length/allVoters.length)*100):0}%</div><div class="lbl">Turnout</div></div>
+  </div>`;
+
+  POSITIONS.forEach(pos => {
+    const posKey = pos.replace(/\s/g,'_');
+    const posCands = allCandidates.filter(c => c.position === pos);
+    if(!posCands.length) return;
+
+    const sorted = [...posCands].sort((a,b) => {
+      const aV = window._lastResultsMap?.[posKey]?.[a.id]?.total || 0;
+      const bV = window._lastResultsMap?.[posKey]?.[b.id]?.total || 0;
+      return bV - aV;
+    });
+
+    html += `<div class="position"><div class="pos-title">${pos.toUpperCase()}</div>`;
+    sorted.forEach((c, i) => {
+      const data = window._lastResultsMap?.[posKey]?.[c.id] || {total:0,votes200L:0,votes300L:0};
+      html += `<div class="cand-row ${i===0&&data.total>0?'winner':''}">
+        ${c.photoURL?`<img class="cand-photo" src="${c.photoURL}"/>`:'<div class="cand-photo" style="background:#eee;display:flex;align-items:center;justify-content:center;">👤</div>'}
+        <div class="cand-name">${i===0&&data.total>0?'👑 ':''} ${c.name}</div>
+        <div>
+          <div class="cand-votes">${data.total} votes</div>
+          <div class="cand-level">200L: ${data.votes200L} | 300L: ${data.votes300L}</div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+
+  html += `<div class="footer">FOSSAN Election 2026 — Electoral Committee — Confidential</div></body></html>`;
+
+  const win = window.open('','_blank');
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => win.print(), 500);
+};
+
+// Store results map for print/PDF access
+window._lastResultsMap = {};
+
+// ═══════════════════════════════════════════════════
+// EXPORT CSV
+// ═══════════════════════════════════════════════════
+window.exportVotersCSV = function() {
+  if(!allVoters.length) { alert('No voters to export!'); return; }
+  const headers = ['Full Name','Email','Reg Number','Level','Voted'];
+  const rows = allVoters.map(v => [
+    `"${v.name||''}"`,`"${v.email||''}"`,`"${v.regNumber||''}"`,
+    `"${v.level||''}"`,`"${v.voted?'Yes':'No'}"`
+  ].join(','));
+  const csv = [headers.join(','),...rows].join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'FOSSAN_Voters_'+new Date().toLocaleDateString('en-NG').replace(/\//g,'-')+'.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+</script>
+</body>
+</html>
